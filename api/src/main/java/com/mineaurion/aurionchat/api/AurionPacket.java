@@ -9,9 +9,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Optional;
 
-import static net.kyori.adventure.text.serializer.gson.GsonComponentSerializer.gson;
+import static net.kyori.adventure.text.serializer.gson.GsonComponentSerializer.*;
 
 public final class AurionPacket implements Named, Serializable {
 
@@ -21,15 +23,8 @@ public final class AurionPacket implements Named, Serializable {
         return new Builder();
     }
 
-    public AurionPacket(Type type, String source, @Nullable AurionPlayer player, @Nullable String channel, @Nullable String displayName, @NotNull String tellRawData) {
-        this.type = type;
-        this.source = source;
-        this.player = player;
-        this.channel = channel;
-        this.displayName = displayName;
-        this.displayString = getStringFromComponent(getComponent());
-        this.tellRawData = tellRawData;
-    }
+    @NotNull
+    private final Collection<String> route;
 
     public static Builder chat(AurionPlayer player, Object tellRaw) {
         return AurionPacket.builder()
@@ -86,6 +81,20 @@ public final class AurionPacket implements Named, Serializable {
      */
     @NotNull
     private final String tellRawData;
+
+    public AurionPacket(
+            Type type, String source, @Nullable AurionPlayer player, @Nullable String channel, @Nullable String displayName, @NotNull String tellRawData,
+            @NotNull Collection<String> route
+    ) {
+        this.type        = type;
+        this.source      = source;
+        this.player      = player;
+        this.channel     = channel;
+        this.displayName = displayName;
+        this.tellRawData = tellRawData;
+        this.route       = route;
+        this.displayString = getStringFromComponent(getComponent());
+    }
 
     /**
      * What to display in plaintext environments
@@ -165,6 +174,10 @@ public final class AurionPacket implements Named, Serializable {
         return this.tellRawData;
     }
 
+    public @NotNull Collection<String> getRoute() {
+        return route;
+    }
+
     public Builder toBuilder() {
         return new Builder()
                 .type(this.type)
@@ -227,7 +240,7 @@ public final class AurionPacket implements Named, Serializable {
         }
 
         public AurionPacket build() {
-            return new AurionPacket(this.type, this.source, this.player, this.channel, this.displayName, this.tellRawData);
+            return new AurionPacket(this.type, this.source, this.player, this.channel, this.displayName, this.tellRawData, Collections.emptyList());
         }
     }
 }
